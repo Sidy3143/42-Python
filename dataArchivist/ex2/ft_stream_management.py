@@ -1,5 +1,4 @@
 import sys
-import typing
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
@@ -20,7 +19,10 @@ if __name__ == "__main__":
             print()
             print("---")
         except OSError as e:
-            sys.stderr.write(f"[STDERR] Error opening file '{filename}': {e}\n")
+            sys.stderr.write(
+                f"[STDERR] Error opening file"
+                f" '{filename}': {e}\n"
+            )
         finally:
             if file is not None:
                 file.close()
@@ -48,7 +50,10 @@ if __name__ == "__main__":
                     new_file.write(newlines)
                     print(f"Data saved in file '{new_filename}'")
                 except OSError as e:
-                    sys.stderr.write(f"[STDERR] Error saving file '{new_filename}': {e}")
+                    sys.stderr.write(
+                        f"[STDERR] Error saving file "
+                        f"'{new_filename}': {e}"
+                    )
                     print("Data not saved.")
                 finally:
                     if new_file is not None:

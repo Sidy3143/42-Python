@@ -51,7 +51,7 @@ class TextProcessor(DataProcessor):
     def __init__(self):
         super().__init__()
         self.rank = 1
-    
+
     def validate(self, data: Any) -> bool:
         if isinstance(data, str):
             return True
@@ -62,7 +62,7 @@ class TextProcessor(DataProcessor):
             return True
         else:
             return False
-    
+
     def ingest(self, data:str | list[str]):
         if self.validate(data):
             if isinstance(data, str):
@@ -80,7 +80,7 @@ class LogProcessor(DataProcessor):
     def __init__(self):
         super().__init__()
         self.rank = 1
-    
+
     def validate(self, data: Any) -> bool:
         if isinstance(data, dict):
             keys = list(data.keys())
@@ -100,17 +100,11 @@ class LogProcessor(DataProcessor):
 
     def ingest(self, data: dict[str, str] | list[dict[str, str]]):
         if self.validate(data):
-            if isinstance(data, dict):
-                formatted = f""
-                for key, value in data.items():
-                    formatted += value
-                    self.storage.append((self.rank, formatted))
-                    self.rank += 1
-            else:
-                for i in range(len(data)):
-                    formatted = f"{data[i]['log_level']}: {data[i]['log_message']}"
-                    self.storage.append((self.rank, formatted))
-                    self.rank += 1
+            items = [data] if isinstance(data, dict) else data
+            for i in range(len(items)):
+                formatted = f"{items[i]['log_level']}: {items[i]['log_message']}"
+                self.storage.append((self.rank, formatted))
+                self.rank += 1
         else:
             return False
 

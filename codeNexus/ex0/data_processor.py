@@ -21,7 +21,7 @@ class NumericProcessor(DataProcessor):
     def __init__(self):
         super().__init__()
         self.rank = 1
-    
+
     def validate(self, data: Any) -> bool:
         if isinstance(data, bool):
             return False
@@ -33,7 +33,7 @@ class NumericProcessor(DataProcessor):
                     return False
             return True
         return False
-    
+
     def ingest(self, data: int | float | list[int | float]):
         if self.validate(data):
             if isinstance(data, (int, float)):
@@ -108,9 +108,7 @@ class LogProcessor(DataProcessor):
                     self.rank += 1
             else:
                 for i in range(len(data)):
-                    formatted = f""
-                    for key, value in data[i].items():
-                        formatted += value
+                    formatted = f"{data[i]['log_level']}: {data[i]['log_message']}"
                     self.storage.append((self.rank, formatted))
                     self.rank += 1
         else:

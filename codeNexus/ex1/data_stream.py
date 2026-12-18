@@ -1,0 +1,195 @@
+from abc import ABC, abstractmethod
+import typing
+
+
+class DataProcessor(ABC):
+    def __init__(self):
+        self.storage = []
+        self.total_processed = 0
+
+    @abstractmethod
+    def validate(self, data: Any) -> bool:
+        pass
+
+    @abstractmethod
+    def ingest(self, data: Any) -> None:
+        pass
+
+    def output(self) -> tuple[int, str]:
+        return self.storage.pop(0)
+
+    def get_stats(self) -> str:
+        return (f"total {self.total_processed} items processed,"
+                f" remaining {len(self.storage)} on processor")
+
+
+class NumericProcessor(DataProcessor):
+    def __init__(self):
+        super().__init__()
+        self.rank = 1
+
+    def validate(self, data: Any) -> bool:
+        if isinstance(data, bool):
+            return False
+        elif isinstance(data, (int, float)):
+            return True
+        elif isinstance(data, list):
+            for i in range(len(data)):
+                if not isinstance(data[i], (int, float)):
+                    return False
+            return True
+        return False
+
+    def ingest(self, data: int | float | list[int | float]):
+        if self.validate(data):
+            if isinstance(data, (int, float)):
+                self.storage.append((self.rank, str(data)))
+                self.rank += 1
+                self.total_processed += 1
+            else:
+                for i in range(len(data)):
+                    self.storage.append((self.rank, str(data[i])))
+                    self.rank += 1
+                    self.total_processed += 1
+        else:
+            raise TypeError("Type not supported")
+
+
+class TextProcessor(DataProcessor):
+    def __init__(self):
+        super().__init__()
+        self.rank = 1
+
+    def validate(self, data: Any) -> bool:
+        if isinstance(data, str):
+            return True
+        elif isinstance(data, list):
+            for i in range(len(data)):
+                if not isinstance(data[i], str):
+                    return False
+            return True
+        else:
+            return False
+
+    def ingest(self, data:str | list[str]):
+        if self.validate(data):
+            if isinstance(data, str):
+                self.storage.append((self.rank, data))
+                self.rank += 1
+                self.total_processed += 1
+            else:
+                for i in range(len(data)):
+                    self.storage.append((self.rank, data[i]))
+                    self.rank += 1
+                    self.total_processed += 1
+        else:
+            raise TypeError("Type not supported")
+
+
+class LogProcessor(DataProcessor):
+    def __init__(self):
+        super().__init__()
+        self.rank = 1
+
+    def validate(self, data: Any) -> bool:
+        if isinstance(data, dict):
+            keys = list(data.keys())
+            values = list(data.values())
+            for i in range(len(data.keys())):
+                if not isinstance(keys[i], str) or not isinstance(values[i], str):
+                    return False
+            return True
+        elif isinstance(data, list):
+            for i in range(len(data)):
+                for cle, valeur in data[i].items():
+                    if not isinstance(cle, str) or not isinstance(valeur, str):
+                        return False
+            return True
+        else:
+            return False
+
+    def ingest(self, data: dict[str, str] | list[dict[str, str]]):
+        if self.validate(data):
+            items = [data] if isinstance(data, dict) else data
+            for i in range(len(items)):
+                formatted = f"{items[i]['log_level']}: {items[i]['log_message']}"
+                self.storage.append((self.rank, formatted))
+                self.rank += 1
+                self.total_processed += 1
+        else:
+            return False
+
+
+class DataStream():
+    def __init__(self):
+        self.processors = []
+
+    def register_processor(self, proc: DataProcessor) -> None:
+        if isinstance(proc, DataProcessor):
+            self.processors.append(proc)
+        else:
+            print("Invalid processor")
+
+    def process_stream(self, stream: list[Any]) -> None:
+        for element in stream:
+            processed = False
+            for processor in self.processors:
+                if processor.validate(element):
+                    processor.ingest(element)
+                    processed = True
+                    break
+            if not processed:
+                print(f"DataStream error - Can't process element in stream: {element}")
+
+    def print_processors_stats(self) -> None:
+        print("== DataStream statistics ==")
+        if not self.processors:
+            print("No processor found, no data")
+        else:
+            for processor in self.processors:
+                if isinstance(processor, NumericProcessor):
+                    print(f"Numeric Processor: {processor.get_stats()}")
+                elif isinstance(processor, TextProcessor):
+                    print(f"Text Processor: {processor.get_stats()}")
+                elif isinstance(processor, LogProcessor):
+                    print(f"Log Processor: {processor.get_stats()}")
+
+
+if __name__ == "__main__":
+    print("=== Code Nexus - Data Stream ===")
+    print()
+    print("Initialize Data Stream...")
+    stream = DataStream()
+    stream.print_processors_stats()
+    print()
+    numeric = NumericProcessor()
+    textprocessor = TextProcessor()
+    logprocessor = LogProcessor()
+    print("Registering Numeric Processor")
+    print()
+    stream.register_processor(numeric)
+    batch = ['Hello world', [3.14, -1, 2.71], [{'log_level': 'WARNING', 'log_message': 'Telnet access! Use ssh instead'}, 
+             {'log_level': 'INFO', 'log_message': 'User wil is connected'}], 42, ['Hi', 'five']]
+    print("Send first batch of data on stream:")
+    stream.process_stream(batch)
+    stream.print_processors_stats()
+    print()
+    print("Registering other data processors")
+    stream.register_processor(textprocessor)
+    stream.register_processor(logprocessor)
+    print("Send the same batch again")
+    stream.process_stream(batch)
+    stream.print_processors_stats()
+    print()
+    num = 3
+    text = 2
+    log = 1
+    print(f"Consume some elements from the data processors: Numeric {num}, Text {text}, Log {log}")
+    for _ in range(num):
+        numeric.output()
+    for _ in range(text):
+        textprocessor.output()
+    for _ in range(log):
+        logprocessor.output()
+    stream.print_processors_stats()
+    print()

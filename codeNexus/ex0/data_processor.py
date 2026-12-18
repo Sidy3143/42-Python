@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-import typing
+from typing import Any
 
 
 class DataProcessor(ABC):
@@ -84,10 +84,10 @@ class LogProcessor(DataProcessor):
 
     def validate(self, data: Any) -> bool:
         if isinstance(data, dict):
-            keys = list(data.keys())
-            values = list(data.values())
-            for i in range(len(data.keys())):
-                if not isinstance(keys[i], str) or not isinstance(values[i], str):
+            for key, value in data.items():
+                if not isinstance(key, str) or not isinstance(value, str):
+                    return False
+                if key != "log_level" and key != "log_message":
                     return False
             return True
         elif isinstance(data, list):

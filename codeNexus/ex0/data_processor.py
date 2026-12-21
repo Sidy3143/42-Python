@@ -64,7 +64,7 @@ class TextProcessor(DataProcessor):
         else:
             return False
 
-    def ingest(self, data:str | list[str]):
+    def ingest(self, data: str | list[str]):
         if self.validate(data):
             if isinstance(data, str):
                 self.storage.append((self.rank, data))
@@ -103,7 +103,10 @@ class LogProcessor(DataProcessor):
         if self.validate(data):
             items = [data] if isinstance(data, dict) else data
             for i in range(len(items)):
-                formatted = f"{items[i]['log_level']}: {items[i]['log_message']}"
+                formatted = (
+                    f"{items[i]['log_level']}: "
+                    f"{items[i]['log_message']}"
+                )
                 self.storage.append((self.rank, formatted))
                 self.rank += 1
         else:
@@ -117,7 +120,7 @@ if __name__ == "__main__":
     numeric = NumericProcessor()
     print(f"Trying to validate input '42': {numeric.validate(42)}")
     print(f"Trying to validate input 'Hello': {numeric.validate("Hello")}")
-    print(f"Test invalid ingestion of string 'foo' without prior validation:")
+    print("Test invalid ingestion of string 'foo' without prior validation:")
     try:
         numeric.ingest("foo")
     except TypeError as e:
@@ -125,7 +128,7 @@ if __name__ == "__main__":
     nbr_data = [1, 2, 3, 4, 5]
     print(f"Processing data: {nbr_data}")
     numeric.ingest(nbr_data)
-    print(f"Extracting 3 values...")
+    print("Extracting 3 values...")
     print(f"Numeric value 0: {numeric.output()[1]}")
     print(f"Numeric value 1: {numeric.output()[1]}")
     print(f"Numeric value 2: {numeric.output()[1]}")
@@ -141,8 +144,10 @@ if __name__ == "__main__":
     print()
     print("Testing Log Processor...")
     logprocessor = LogProcessor()
-    print(f"Trying to validate input 'Hello': {logprocessor.validate("Hello")}")
-    log_data = [{'log_level': 'NOTICE', 'log_message': 'Connection to server'}, {'log_level': 'ERROR', 'log_message': 'Unauthorized access!!'}]
+    print(f"Trying to validate input 'Hello': "
+          f"{logprocessor.validate("Hello")}")
+    log_data = [{'log_level': 'NOTICE', 'log_message': 'Connection to server'},
+                {'log_level': 'ERROR', 'log_message': 'Unauthorized access!!'}]
     print(f"Processing data: {log_data}")
     logprocessor.ingest(log_data)
     print("Extracting 2 values...")

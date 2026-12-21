@@ -73,7 +73,7 @@ class TextProcessor(DataProcessor):
         else:
             return False
 
-    def ingest(self, data:str | list[str]):
+    def ingest(self, data: str | list[str]):
         if self.validate(data):
             if isinstance(data, str):
                 self.storage.append((self.rank, data))
@@ -114,7 +114,8 @@ class LogProcessor(DataProcessor):
         if self.validate(data):
             items = [data] if isinstance(data, dict) else data
             for i in range(len(items)):
-                formatted = f"{items[i]['log_level']}: {items[i]['log_message']}"
+                formatted = (f"{items[i]['log_level']}: "
+                             f"{items[i]['log_message']}")
                 self.storage.append((self.rank, formatted))
                 self.rank += 1
                 self.total_processed += 1
@@ -141,7 +142,8 @@ class DataStream():
                     processed = True
                     break
             if not processed:
-                print(f"DataStream error - Can't process element in stream: {element}")
+                print(f"DataStream error - "
+                      f"Can't process element in stream: {element}")
 
     def print_processors_stats(self) -> None:
         print("== DataStream statistics ==")
@@ -170,8 +172,12 @@ if __name__ == "__main__":
     print("Registering Numeric Processor")
     print()
     stream.register_processor(numeric)
-    batch = ['Hello world', [3.14, -1, 2.71], [{'log_level': 'WARNING', 'log_message': 'Telnet access! Use ssh instead'}, 
-             {'log_level': 'INFO', 'log_message': 'User wil is connected'}], 42, ['Hi', 'five']]
+    batch = ['Hello world', [3.14, -1, 2.71],
+             [{'log_level': 'WARNING',
+               'log_message': 'Telnet access! Use ssh instead'},
+             {'log_level': 'INFO',
+              'log_message': 'User wil is connected'}],
+             42, ['Hi', 'five']]
     print("Send first batch of data on stream:")
     stream.process_stream(batch)
     stream.print_processors_stats()
@@ -186,7 +192,8 @@ if __name__ == "__main__":
     num = 3
     text = 2
     log = 1
-    print(f"Consume some elements from the data processors: Numeric {num}, Text {text}, Log {log}")
+    print(f"Consume some elements from the data processors: "
+          f"Numeric {num}, Text {text}, Log {log}")
     for _ in range(num):
         numeric.output()
     for _ in range(text):

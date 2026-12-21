@@ -74,7 +74,7 @@ class TextProcessor(DataProcessor):
         else:
             return False
 
-    def ingest(self, data:str | list[str]):
+    def ingest(self, data: str | list[str]):
         if self.validate(data):
             if isinstance(data, str):
                 self.storage.append((self.rank, data))
@@ -115,7 +115,8 @@ class LogProcessor(DataProcessor):
         if self.validate(data):
             items = [data] if isinstance(data, dict) else data
             for i in range(len(items)):
-                formatted = f"{items[i]['log_level']}: {items[i]['log_message']}"
+                formatted = (f"{items[i]['log_level']}: "
+                             f"{items[i]['log_message']}")
                 self.storage.append((self.rank, formatted))
                 self.rank += 1
                 self.total_processed += 1
@@ -142,7 +143,8 @@ class DataStream():
                     processed = True
                     break
             if not processed:
-                print(f"DataStream error - Can't process element in stream: {element}")
+                print(f"DataStream error - "
+                      f"Can't process element in stream: {element}")
 
     def print_processors_stats(self) -> None:
         print("== DataStream statistics ==")
@@ -158,16 +160,15 @@ class DataStream():
                     print(f"Log Processor: {processor.get_stats()}")
 
     def output_pipeline(self, nb: int, plugin: ExportPlugin) -> None:
-        for processor in self.processor:
+        for processor in self.processors:
             collections = []
             for _ in range(nb):
                 try:
                     element = processor.output()
                     collections.append(element)
-                except IndexError as e:
+                except IndexError:
                     break
             plugin.process_output(collections)
-
 
 
 class ExportPlugin(Protocol):
@@ -177,9 +178,60 @@ class ExportPlugin(Protocol):
 
 class JSONPlugin:
     def process_output(self, data: list[tuple[int, str]]) -> None:
-        formatted = {f"item_{rank}": str(value) for rank, value in data}
+        formatted = {f"item_{rank-1}": str(value) for rank, value in data}
         json_output = json.dumps(formatted, indent=4)
         print("JSON Output:")
         print(json_output)
 
 
+class CSVPlugin:
+    def process_output(self, data: list[tuple[int, str]]) -> None:
+        formatted = [value for rank, value in data]
+        csv = ",".join(formatted)
+        print("CSV Output:")
+        print(csv)
+
+
+if __name__ == "__main__":
+    print("=== Code Nexus - Data Pipeline ===")
+    print()
+    print("Initialize Data Stream...")
+    print()
+    stream = DataStream()
+    stream.print_processors_stats()
+    print()
+    print("Registering Processors")
+    numeric = NumericProcessor()
+    textprocessor = TextProcessor()
+    logprocessor = LogProcessor()
+    stream.register_processor(numeric)
+    stream.register_processor(textprocessor)
+    stream.register_processor(logprocessor)
+    print()
+    batch = ['Hello world', [3.14, -1, 2.71],
+             [{'log_level': 'WARNING',
+               'log_message': 'Telnet access! Use ssh instead'},
+             {'log_level': 'INFO', 'log_message': 'User wil is connected'}],
+             42, ['Hi', 'five']]
+    print(f"Send first batch of data on stream: {batch}")
+    stream.process_stream(batch)
+    stream.print_processors_stats()
+    print()
+    print("Send 3 processed data from each processor to a CSV plugin:")
+    csvplugin = CSVPlugin()
+    stream.output_pipeline(3, csvplugin)
+    print()
+    stream.print_processors_stats()
+    print()
+    new_batch = [21, ['I love AI', 'LLMs are wonderful', 'Stay healthy'],
+                 [{'log_level': 'ERROR', 'log_message': '500 server crash'},
+                  {'log_level': 'NOTICE',
+                   'log_message': 'Certificate expires in 10 days'}],
+                 [32, 42, 64, 84, 128, 168], 'World hello']
+    print(f"Send another batch of data on stream: {new_batch}")
+    stream.process_stream(new_batch)
+    stream.print_processors_stats()
+    print()
+    jsonplugin = JSONPlugin()
+    print("Send 5 processed data from each processor to a JSON plugin:")
+    stream.output_pipeline(5, jsonplugin)

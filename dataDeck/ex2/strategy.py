@@ -30,7 +30,7 @@ class AggressiveStrategy(BattleStrategy):
                     "\n" + creature.transform() + 
                     "\n" + creature.revert())
         else:
-             raise ValueError(f"Invalid Creature {creature.name} for this aggressive strategy")
+             raise ValueError(f"Invalid Creature '{creature.name}' for this aggressive strategy")
         
     def is_valid(self, creature: Creature) -> bool:
         if isinstance(creature, TransformCapability):
@@ -44,7 +44,7 @@ class DefensiveStrategy(BattleStrategy):
             return (f"{creature.attack()} "
                     f"\n{creature.heal()}")
         else:
-            raise ValueError(f"Invalid Creature {creature.name} for this defensive strategy")
+            raise ValueError(f"Invalid Creature '{creature.name}' for this defensive strategy")
 
     def is_valid(self, creature) -> bool:
         if isinstance(creature, HealCapability):

@@ -1,4 +1,4 @@
-from ex0 import FlameFactory
+from ex0 import FlameFactory, AquaFactory
 from ex1 import CreatureFactory, HealingCreatureFactory, TransformCreatureFactory
 from ex2 import BattleStrategy, NormalStrategy, AggressiveStrategy, DefensiveStrategy
 
@@ -6,6 +6,7 @@ from ex2 import BattleStrategy, NormalStrategy, AggressiveStrategy, DefensiveStr
 def battle(opponents: list[tuple[CreatureFactory, BattleStrategy]]):
    for i in range(len(opponents)):
         for j in range(i+1, len(opponents)):
+            print("* Battle *")
             factory1, strategy1 = opponents[i]
             factory2, strategy2 = opponents[j]
             creature1 = factory1.create_base()
@@ -18,12 +19,15 @@ def battle(opponents: list[tuple[CreatureFactory, BattleStrategy]]):
                 print(strategy1.act(creature1))
                 print(strategy2.act(creature2))
             except ValueError as e:
-                print(e)
+                print(f"Battle error, aborting tournament: {e}")
+            finally:
+                print()
 
 
 if __name__ == "__main__":
     print("Tournament 0 (basic)")
     flame_factory = FlameFactory()
+    aquafactory = AquaFactory()
     heal_factory = HealingCreatureFactory()
     transform_factory = TransformCreatureFactory()
 
@@ -34,10 +38,25 @@ if __name__ == "__main__":
     flameling = flame_factory.create_base()
     sproutling = heal_factory.create_base()
 
-
     print("[ (Flameling+Normal), (Healing+Defensive) ]")
-    opponents = [(flame_factory, normal_strategy), (heal_factory, defensive_strategy)]
+    opponents0 = [(flame_factory, normal_strategy), (heal_factory, defensive_strategy)]
     print("*** Tournament ***")
     print(f"2 involved")
     print()
-    battle(opponents)
+    battle(opponents0)
+
+    print("Tournament 1 (error)")
+    print("[ (Flameling+Aggressive), (Healing+Defensive) ]")
+    opponents1 = [(flame_factory, agressive_strategy), (heal_factory, defensive_strategy)]
+    print("*** Tournament ***")
+    print("2 opponents involved")
+    print()
+    battle(opponents1)
+
+    print("Tournament 2 (multiple)")
+    print("[ (Aquabub+Normal), (Healing+Defensive), (Transform+Aggressive) ]")
+    opponents2 = [(aquafactory, normal_strategy), (heal_factory, defensive_strategy), (transform_factory, agressive_strategy)]
+    print("*** Tournament ***")
+    print("3 opponents involved")
+    print()
+    battle(opponents2)

@@ -1,27 +1,18 @@
-from abc import ABC, abstractmethod
-from .creatures import Creature, Sproutling, Shiftling, Bloomelle, Morphagon
-
-class CreatureFactory(ABC):
-    @abstractmethod
-    def create_base(self) -> Creature:
-        pass
-
-    @abstractmethod
-    def create_evolved(self) -> Creature:
-        pass
+from .creatures import Sproutling, Shiftling, Bloomelle, Morphagon
+from ex0 import CreatureFactory
 
 
 class HealingCreatureFactory(CreatureFactory):
-    def create_base(self) -> Creature:
+    def create_base(self) -> Sproutling:
         return Sproutling()
 
-    def create_evolved(self) -> Creature:
+    def create_evolved(self) -> Bloomelle:
         return Bloomelle()
 
 
 class TransformCreatureFactory(CreatureFactory):
-    def create_base(self) -> Creature:
+    def create_base(self) -> Shiftling:
         return Shiftling()
 
-    def create_evolved(self) -> Creature:
+    def create_evolved(self) -> Morphagon:
         return Morphagon()

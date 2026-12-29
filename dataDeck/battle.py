@@ -1,6 +1,7 @@
 from ex0 import CreatureFactory, FlameFactory, AquaFactory
 
-def test_factory(factory: CreatureFactory):
+
+def test_factory(factory: CreatureFactory) -> None:
     print("Testing factory")
     base_creature = factory.create_base()
     evolved_creature = factory.create_evolved()
@@ -9,7 +10,8 @@ def test_factory(factory: CreatureFactory):
     print(evolved_creature.describe())
     print(evolved_creature.attack())
 
-def test_battle(factory1: CreatureFactory, factory2: CreatureFactory):
+
+def test_battle(factory1: CreatureFactory, factory2: CreatureFactory) -> None:
     print("Testing battle")
     base1 = factory1.create_base()
     base2 = factory2.create_base()
@@ -19,6 +21,7 @@ def test_battle(factory1: CreatureFactory, factory2: CreatureFactory):
     print("fight!")
     print(base1.attack())
     print(base2.attack())
+
 
 if __name__ == "__main__":
     flame_factory = FlameFactory()

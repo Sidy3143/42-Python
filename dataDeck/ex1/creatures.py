@@ -1,16 +1,5 @@
 from abc import ABC, abstractmethod
-
-class Creature(ABC):
-    def __init__(self, name, type):
-       self.name = name
-       self.type = type
-
-    @abstractmethod
-    def attack(self) -> str:
-        pass
-
-    def describe(self) -> str:
-        return f"{self.name} is a {self.type} type Creature"
+from ex0 import Creature
 
 
 class HealCapability(ABC):
@@ -20,15 +9,15 @@ class HealCapability(ABC):
 
 
 class TransformCapability(ABC):
-    def __init__(self):
+    def __init__(self) -> None:
         self.is_transformed = False
 
     @abstractmethod
-    def transform(self):
+    def transform(self) -> str:
         pass
 
     @abstractmethod
-    def revert(self):
+    def revert(self) -> str:
         pass
 
 

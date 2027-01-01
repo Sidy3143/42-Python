@@ -4,7 +4,7 @@ import importlib.metadata
 def check_package(name, required_version, description):
     try:
         installed_version = importlib.metadata.version(name)
-        installed = tuple(int(x) for x in installed.split("."))
+        installed = tuple(int(x) for x in installed_version.split("."))
         required = tuple(int(x) for x in required_version.split("."))
 
         if installed < required:
@@ -44,10 +44,19 @@ if __name__ == "__main__":
         print()
         print("Analyzing Matrix data...")
         print()
-        import numpy
-        import matplotlib
-        import pandas
+        import numpy as np
+        import matplotlib.pyplot as plt
+        import pandas as pd
 
+        data = np.random.randint(1000, size=100)
+        df = pd.DataFrame(data)
+        plt.plot(df)
+        plt.xlabel("X-Axis")
+        plt.ylabel("Values")
+        plt.title("Distribution of random data")
+
+        plt.savefig("matrix_analysis.png")
+        plt.show()
         
     else:
         print()

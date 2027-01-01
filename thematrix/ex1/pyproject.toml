@@ -5,11 +5,11 @@ description = "Matrix data analysis"
 authors = [
     {name = "sidy"}
 ]
-requires-python = ">=3.14"
+requires-python = ">=3.12"
 dependencies = [
-    "numpy (==2.3.3)",
-    "pandas (==2.3.0)",
-    "matplotlib (==3.10)"
+    "numpy (>=1.25.0)",
+    "pandas (>=2.1.0)",
+    "matplotlib (>=3.7.2)"
 ]
 
 
